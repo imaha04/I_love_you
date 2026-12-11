@@ -25,6 +25,7 @@ npm run dev
 - Точное время для таймера: `countdownTarget` в ISO-формате, например `2026-09-09T19:00:00+05:00`
 - События истории: `timeline`
 - Тексты приглашения: `invitation`
+- Вопрос и кнопки на финальном фото: `response`. Текст после «Да»: `final.title`.
 - Место и адрес: `location.name` и `location.address`
 - Ссылки на карты: `location.mapsUrl` и `location.appleMapsUrl`
 - SEO-текст и обложка: `seo`
@@ -55,6 +56,33 @@ npm run dev
 `public/music/song.mp3`
 
 Либо измените `content.music.src`. Автовоспроизведение намеренно отключено: звук включается только после нажатия на кнопку.
+
+## Ответы в Telegram
+
+Финальный экран отправляет первое «Нет» и последующее «Да», если гость меняет ответ. Повторные нажатия «Нет» увеличивают кнопку «Да» в пределах экрана. Уведомления содержат только выбранный ответ и название приглашения.
+
+1. Создайте бота через [@BotFather](https://t.me/BotFather) и сохраните токен. Откройте диалог со своим ботом и нажмите **Start** или отправьте `/start`.
+2. Узнайте числовой ID своего чата через [Telegram Bot API](https://core.telegram.org/bots/api#getupdates). Для нового бота можно выполнить в PowerShell:
+
+   ```powershell
+   $botSecret = Read-Host 'Токен бота' -AsSecureString
+   $botToken = [pscredential]::new('telegram', $botSecret).GetNetworkCredential().Password
+   try {
+     (Invoke-RestMethod -Uri "https://api.telegram.org/bot$botToken/getUpdates").result |
+       ForEach-Object { $_.message.chat } |
+       Where-Object { $_.type -eq 'private' } |
+       Select-Object id, username
+   } catch {
+     Write-Warning 'Не удалось получить обновления от Telegram.'
+   } finally {
+     Remove-Variable botToken, botSecret
+   }
+   ```
+
+3. Задайте `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` в настройках окружения хостинга. Для Netlify используйте [переменные окружения со scope Functions](https://docs.netlify.com/build/functions/environment-variables/) и запустите повторный деплой. Для ChatGPT Sites задайте их в переменных окружения опубликованного сайта как секреты. Для локального запуска через Wrangler можно использовать игнорируемый `.dev.vars` с этими переменными.
+4. Откройте опубликованное приглашение, нажмите «Да» и проверьте, что сообщение пришло в чат с ботом.
+
+Пока переменные не заданы, интерфейс покажет ошибку доставки. Не добавляйте реальные значения в репозиторий, `content.js` или `netlify.toml`.
 
 ## Production build
 
