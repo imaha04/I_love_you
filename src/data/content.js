@@ -217,6 +217,16 @@ const content = {
     quote: 'Some stories are meant to become forever.',
     image: images.final,
   },
+  response: {
+    label: 'YOUR ANSWER',
+    title: 'Ты разделишь со мной этот особенный вечер?',
+    note: 'Один ответ — и эта история продолжится.',
+    yesLabel: 'Да',
+    noLabel: 'Нет',
+    acceptedLabel: 'IT’S A DATE',
+    acceptedTitle: 'Тогда всё решено.',
+    acceptedText: '09 сентября 2026. Я буду ждать тебя.',
+  },
   music: {
     src: '/music/song.mp3',
     labelOn: 'Music ON',

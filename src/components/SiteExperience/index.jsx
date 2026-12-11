@@ -14,6 +14,7 @@ import Invitation from '@/src/components/Invitation';
 import Location from '@/src/components/Location';
 import MusicPlayer from '@/src/components/MusicPlayer';
 import Preloader from '@/src/components/Preloader';
+import Response from '@/src/components/Response';
 import Timeline from '@/src/components/Timeline';
 
 export default function SiteExperience({ content }) {
@@ -40,6 +41,7 @@ export default function SiteExperience({ content }) {
         <DressCode content={content} />
       </div>
       <FinalSection content={content} />
+      <Response content={content} />
       <MusicPlayer content={content} />
       <CustomCursor />
     </>
