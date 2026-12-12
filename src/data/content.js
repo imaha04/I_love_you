@@ -231,6 +231,9 @@ const content = {
     src: '/music/song.mp3',
     labelOn: 'Music ON',
     labelOff: 'Music OFF',
+    playLabel: 'Включить музыку',
+    pauseLabel: 'Выключить музыку',
+    unavailableLabel: 'Музыка временно недоступна',
   },
 };
 
