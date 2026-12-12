@@ -46,9 +46,26 @@ export async function handleRsvp(request) {
       redirect: 'error',
       signal: AbortSignal.timeout(6500),
     });
-    if (!delivery.ok || (await delivery.json()).ok !== true) return result(502);
+    const response = await delivery.json().catch(() => null);
+    if (!delivery.ok || response?.ok !== true) {
+      console.error('RSVP Telegram rejected delivery', {
+        status: delivery.status,
+        telegramCode: Number.isInteger(response?.error_code) ? response.error_code : null,
+      });
+      return result(502);
+    }
     return result(200);
-  } catch {
+  } catch (error) {
+    // Fetch errors can contain the request URL, which includes the bot token.
+    const message = error instanceof Error ? error.message : '';
+    const reason = /block|forbid|denied|not allowed|restricted|egress|policy/i.test(message)
+      ? 'network-policy'
+      : /abort|timeout/i.test(`${error?.name} ${message}`)
+        ? 'timeout'
+        : /not a function|not defined|illegal invocation/i.test(message)
+          ? 'runtime-api'
+          : 'transport';
+    console.error('RSVP Telegram request failed', { reason });
     return result(502);
   }
 }
