@@ -43,7 +43,7 @@ export async function handleRsvp(request) {
         chat_id: chatId,
         text: `${content.couple.name1} и ${content.couple.name2}\nОтвет на приглашение: ${label}`,
       }),
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(6500),
     });
     const response = await delivery.json().catch(() => null);
@@ -57,14 +57,13 @@ export async function handleRsvp(request) {
     return result(200);
   } catch (error) {
     // Fetch errors can contain the request URL, which includes the bot token.
-    const message = error instanceof Error ? error.message : '';
-    const reason = /block|forbid|denied|not allowed|restricted|egress|policy/i.test(message)
-      ? 'network-policy'
-      : /abort|timeout/i.test(`${error?.name} ${message}`)
-        ? 'timeout'
-        : /not a function|not defined|illegal invocation/i.test(message)
-          ? 'runtime-api'
-          : 'transport';
+    const reason = error instanceof Error
+      ? error.message
+        .replaceAll(token, '[token]')
+        .replaceAll(chatId, '[chat]')
+        .replace(/https?:\/\/\S+/gi, '[url]')
+        .slice(0, 180)
+      : 'Unknown transport error';
     console.error('RSVP Telegram request failed', { reason });
     return result(502);
   }
